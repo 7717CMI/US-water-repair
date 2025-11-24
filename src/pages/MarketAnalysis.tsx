@@ -31,6 +31,7 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
   const [loading, setLoading] = useState(true)
   const [filters, setFilters] = useState({
     year: [] as number[],
+    region: [] as string[],
     country: [] as string[], // Using for region
     productCategory: [] as string[],
     subProductCategory: [] as string[],
@@ -102,6 +103,7 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
 
           setFilters({
             year: defaultYears,
+            region: [],
             country: defaultRegions,
             productCategory: defaultProductCategories,
             subProductCategory: [], // Don't pre-select to avoid mismatches
@@ -501,70 +503,64 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
       filters.endUser.length > 0 ? filters.endUser : undefined
     )
 
-    // Country Chart - use selected filters to show all selected options
-    const countriesFromData = [...new Set(filteredData.map(d => d.country))].filter(Boolean).sort()
-    const countries = filters.country.length > 0 
-      ? filters.country.filter(c => c).sort() 
-      : countriesFromData
-    const countryMap = new Map<string, number>()
+    // Region Chart - use selected filters to show all selected options (changed from Country to Region)
+    const regionsFromData = [...new Set(filteredData.map(d => d.region))].filter(Boolean).sort()
+    const regionsForChart = filters.region && filters.region.length > 0
+      ? filters.region.filter(r => r).sort()
+      : regionsFromData
+    const regionMap = new Map<string, number>()
     filteredData.forEach(d => {
-      const key = `${d.year}-${d.country}`
-      countryMap.set(key, (countryMap.get(key) || 0) + getDataValue(d))
+      const key = `${d.year}-${d.region}`
+      regionMap.set(key, (regionMap.get(key) || 0) + getDataValue(d))
     })
     const countryChartData = years.map((year) => {
       const entry: Record<string, number | string> = { year: String(year) }
-      countries.forEach((country) => {
-        const key = `${year}-${country}`
-        entry[country] = countryMap.get(key) || 0
+      regionsForChart.forEach((region) => {
+        const key = `${year}-${region}`
+        entry[region] = regionMap.get(key) || 0
       })
       return entry
     })
 
 
-    // Region Country Percentage - Grouped by Year
-    const regionYearData: Record<string, Record<string, Record<string, number>>> = {}
+    // Region Distribution by Year (simplified to show only regions, no countries)
     const regionYearTotals: Record<string, Record<string, number>> = {}
-    
+
     filteredData.forEach((d) => {
       const value = getDataValue(d)
       const year = d.year
       const region = d.region
-      const country = d.country
       const yearKey = String(year)
-      
-      if (!regionYearData[yearKey]) {
-        regionYearData[yearKey] = {}
+
+      if (!regionYearTotals[yearKey]) {
         regionYearTotals[yearKey] = {}
       }
-      if (!regionYearData[yearKey][region]) {
-        regionYearData[yearKey][region] = {}
+      if (!regionYearTotals[yearKey][region]) {
         regionYearTotals[yearKey][region] = 0
       }
-      if (!regionYearData[yearKey][region][country]) {
-        regionYearData[yearKey][region][country] = 0
-      }
-      
-      regionYearData[yearKey][region][country] += value
+
       regionYearTotals[yearKey][region] += value
     })
-    
-    const regionCountryPercentageChartData = Object.entries(regionYearData).flatMap(([year, regionData]) => {
-      return Object.entries(regionData).flatMap(([region, countriesData]) => {
-        const totalValue = regionYearTotals[year][region]
-        const countryList = Object.keys(countriesData).sort()
-        
-        return countryList.map((country) => {
-          const value = countriesData[country] || 0
-          const percentage = totalValue > 0 ? ((value / totalValue) * 100) : 0
-          
-          return {
-            year: Number(year),
-            region,
-            country,
-            value: filters.marketEvaluation === 'By Volume' ? value : percentage,
-            yearRegion: `${year} - ${region}`
-          }
-        })
+
+    // Calculate total across all regions for percentage
+    const yearTotals: Record<string, number> = {}
+    Object.entries(regionYearTotals).forEach(([year, regionData]) => {
+      yearTotals[year] = Object.values(regionData).reduce((sum, val) => sum + val, 0)
+    })
+
+    const regionCountryPercentageChartData = Object.entries(regionYearTotals).flatMap(([year, regionData]) => {
+      const totalForYear = yearTotals[year]
+
+      return Object.entries(regionData).map(([region, value]) => {
+        const percentage = totalForYear > 0 ? ((value / totalForYear) * 100) : 0
+
+        return {
+          year: Number(year),
+          region,
+          country: region, // Use region as country for compatibility with the chart component
+          value: filters.marketEvaluation === 'By Volume' ? value : percentage,
+          yearRegion: `${year} - ${region}`
+        }
       })
     })
 
@@ -684,7 +680,8 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
       handleLengths: handleLengthData.segments,
       applications: applicationData.segments,
       endUsers: endUserData.segments,
-      countries,
+      countries: regionsForChart,
+      regionsForChart,
       // Year-wise stacked bar chart data for share analysis
       bladeMaterialStackedData,
       handleLengthStackedData,
@@ -1172,7 +1169,7 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
         animate={{ opacity: 1, y: 0 }}
         className="mb-8"
       >
-        <InfoTooltip content="• Provides insights into market size and volume analysis\n• Analyze data by market segments: Product Type, Blade Material, Handle Length, Application, End User\n• Use filters to explore market trends\n• Charts show market size (US$ Million) or volume (Units) by selected segments">
+        <InfoTooltip content="• Provides insights into market size and volume analysis\n• Analyze data by market segments: Product Category, Blade Material, Handle Length, Application, End User\n• Use filters to explore market trends\n• Charts show market size (US$ Million) or volume (Units) by selected segments">
           <h1 className="text-4xl font-bold text-text-primary-light dark:text-text-primary-dark mb-3 cursor-help">
             Market Analysis
           </h1>
@@ -1278,7 +1275,7 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                 options={uniqueOptions.years ? uniqueOptions.years.map(y => String(y)) : []}
               />
               <FilterDropdown
-                label="By State"
+                label="By Region"
                 value={filters.country}
                 onChange={(value) => setFilters({ ...filters, country: value as string[] })}
                 options={uniqueOptions.countries || []}
@@ -1392,26 +1389,26 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                 </div>
               </div>
 
-              {/* Graph 1: Market Size by Product Type */}
+              {/* Graph 1: Market Size by Product Category */}
           {analysisData.productTypeChartData.length > 0 && analysisData.productTypes && analysisData.productTypes.length > 0 && (
             <div className="mb-20">
               <div className="mb-8">
                 <div className="flex items-center gap-3 mb-3">
                   <div className={`w-1 h-10 rounded-full ${isDark ? 'bg-cyan-accent' : 'bg-electric-blue'}`}></div>
-                  <InfoTooltip content={`• Shows ${filters.marketEvaluation === 'By Volume' ? 'market volume' : 'market size'} by product type grouped by year\n• X-axis: Year\n• Y-axis: ${filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'}\n• Compare product type performance across years`}>
+                  <InfoTooltip content={`• Shows ${filters.marketEvaluation === 'By Volume' ? 'market volume' : 'market size'} by product category grouped by year\n• X-axis: Year\n• Y-axis: ${filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'}\n• Compare product category performance across years`}>
                     <h2 className="text-3xl font-bold text-text-primary-light dark:text-text-primary-dark cursor-help">
-                      {filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'} by Product Type
+                      {filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'} by Product Category
                     </h2>
                   </InfoTooltip>
                 </div>
                 <p className="text-base text-text-secondary-light dark:text-text-secondary-dark ml-4 mb-2">
-                  Product type performance comparison by year
+                  Product category performance comparison by year
                 </p>
               </div>
               <div className={`p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 h-[550px] flex flex-col ${isDark ? 'bg-navy-card border-2 border-navy-light' : 'bg-white border-2 border-gray-200'}`}>
                 <div className="mb-4 pb-4 border-b border-gray-200 dark:border-navy-light">
                   <h3 className="text-lg font-bold text-electric-blue dark:text-cyan-accent mb-1">
-                    {filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'} by Product Type by Year
+                    {filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'} by Product Category by Year
                   </h3>
                   <p className="text-sm text-text-secondary-light dark:text-text-secondary-dark">
                     {getDataLabel()}
@@ -1631,26 +1628,26 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
             </div>
           )}
 
-          {/* Graph 6: Market Size by Country */}
-          {analysisData.countryChartData.length > 0 && analysisData.countries && analysisData.countries.length > 0 && (
+          {/* Graph 6: Market Size by Region */}
+          {analysisData.countryChartData.length > 0 && analysisData.regionsForChart && analysisData.regionsForChart.length > 0 && (
             <div className="mb-20">
               <div className="mb-8">
                 <div className="flex items-center gap-3 mb-3">
                   <div className={`w-1 h-10 rounded-full ${isDark ? 'bg-cyan-accent' : 'bg-electric-blue'}`}></div>
-                  <InfoTooltip content={`• Shows ${filters.marketEvaluation === 'By Volume' ? 'market volume' : 'market size'} by country grouped by year\n• X-axis: Year\n• Y-axis: ${filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'}\n• Compare country performance across years`}>
+                  <InfoTooltip content={`• Shows ${filters.marketEvaluation === 'By Volume' ? 'market volume' : 'market size'} by region grouped by year\n• X-axis: Year\n• Y-axis: ${filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'}\n• Compare region performance across years`}>
                     <h2 className="text-3xl font-bold text-text-primary-light dark:text-text-primary-dark cursor-help">
-                      {filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'} by Country by Year
+                      {filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'} by Region by Year
                     </h2>
                   </InfoTooltip>
                 </div>
                 <p className="text-base text-text-secondary-light dark:text-text-secondary-dark ml-4 mb-2">
-                  Country-wise breakdown grouped by year
+                  Region-wise breakdown grouped by year
                 </p>
               </div>
               <div className={`p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 h-[550px] flex flex-col ${isDark ? 'bg-navy-card border-2 border-navy-light' : 'bg-white border-2 border-gray-200'}`}>
                 <div className="mb-4 pb-4 border-b border-gray-200 dark:border-navy-light">
                   <h3 className="text-lg font-bold text-electric-blue dark:text-cyan-accent mb-1">
-                    {filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'} by Country by Year
+                    {filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'} by Region by Year
                   </h3>
                   <p className="text-sm text-text-secondary-light dark:text-text-secondary-dark">
                     {getDataLabel()}
@@ -1659,7 +1656,7 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                 <div className="flex-1 flex items-center justify-center min-h-0 pt-2">
                   <SegmentGroupedBarChart
                     data={analysisData.countryChartData}
-                    segmentKeys={analysisData.countries}
+                    segmentKeys={analysisData.regionsForChart}
                     xAxisLabel="Year"
                     yAxisLabel={getDataLabel()}
                   />
@@ -1668,47 +1665,6 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
             </div>
           )}
 
-          {/* Graph 9: Region Country Percentage */}
-          {analysisData.regionCountryPercentageChartData.length > 0 && (
-            <div className="mb-20">
-              <div className="mb-8">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className={`w-1 h-10 rounded-full ${isDark ? 'bg-cyan-accent' : 'bg-electric-blue'}`}></div>
-                  <InfoTooltip content={`• Shows ${filters.marketEvaluation === 'By Volume' ? 'market volume' : 'market size'} by region and country grouped by year\n• X-axis: Year - Region combinations\n• Y-axis: ${filters.marketEvaluation === 'By Volume' ? 'Market Volume' : filters.marketEvaluation === 'By Value' ? 'Percentage (%)' : 'Market Size'}\n• Compare regional and country performance across years`}>
-                    <h2 className="text-3xl font-bold text-text-primary-light dark:text-text-primary-dark cursor-help">
-                      {filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'} by Region & Country
-                    </h2>
-                  </InfoTooltip>
-                </div>
-                {filters.marketEvaluation === 'By Value' && (
-                  <p className="text-base text-text-secondary-light dark:text-text-secondary-dark ml-4 mb-2">
-                    Percentage distribution of countries within each region by year
-                  </p>
-                )}
-                {filters.marketEvaluation === 'By Volume' && (
-                  <p className="text-base text-text-secondary-light dark:text-text-secondary-dark ml-4 mb-2">
-                    Market volume by region and country grouped by year
-                  </p>
-                )}
-              </div>
-              <div className={`p-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 h-[550px] flex flex-col ${isDark ? 'bg-navy-card border-2 border-navy-light' : 'bg-white border-2 border-gray-200'}`}>
-                <div className="mb-3 pb-3 border-b border-gray-200 dark:border-navy-light">
-                  <h3 className="text-lg font-bold text-electric-blue dark:text-cyan-accent mb-1">
-                    Regional Distribution
-                  </h3>
-                </div>
-                <div className="flex-1 min-h-0 w-full">
-                  <RegionCountryStackedBarChart
-                    data={analysisData.regionCountryPercentageChartData}
-                    dataKey="value"
-                    xAxisLabel="Year"
-                    yAxisLabel={filters.marketEvaluation === 'By Volume' ? 'Volume (Units)' : 'Percentage (%)'}
-                    showPercentage={filters.marketEvaluation === 'By Value'}
-                  />
-                </div>
-              </div>
-            </div>
-          )}
             </>
           )}
 
@@ -1737,7 +1693,7 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                     options={incrementalFilterOptions.regions}
                   />
                   <FilterDropdown
-                    label="Product Type"
+                    label="Product Category"
                     value={incrementalFilters.productType}
                     onChange={(value) => setIncrementalFilters({ ...incrementalFilters, productType: value as string[] })}
                     options={incrementalFilterOptions.productTypes}
@@ -1785,7 +1741,7 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                     options={attractivenessFilterOptions.regions}
                   />
                   <FilterDropdown
-                    label="Product Type"
+                    label="Product Category"
                     value={attractivenessFilters.productType}
                     onChange={(value) => setAttractivenessFilters({ ...attractivenessFilters, productType: value as string[] })}
                     options={attractivenessFilterOptions.productTypes}
@@ -1856,7 +1812,7 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                     options={yoyFilterOptions.regions}
                   />
                   <FilterDropdown
-                    label="Product Type"
+                    label="Product Category"
                     value={yoyFilters.productType}
                     onChange={(value) => setYoyFilters({ ...yoyFilters, productType: value as string[] })}
                     options={yoyFilterOptions.productTypes}
