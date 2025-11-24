@@ -3,7 +3,9 @@ interface ShovelMarketData {
   year: number
   region: string
   country: string
-  productType: string
+  productCategory: string
+  subProductCategory: string
+  productType: string // Kept for backward compatibility
   bladeMaterial: string
   handleLength: string
   application: string
@@ -25,139 +27,155 @@ interface ShovelMarketData {
 
 const generateComprehensiveData = (): ShovelMarketData[] => {
   const years = Array.from({ length: 15 }, (_, i) => 2021 + i)
-  const regions = ["North India", "South India", "East India", "West India"]
+  const regions = ["Northeast", "Midwest", "South", "West"]
+
+  // Product categories and their subcategories for U.S. Water Repair Products Market
+  const productCategories = {
+    "Pipe Repair & Connection Products": [
+      "Repair Clamps",
+      "Repair Sleeves",
+      "Wide-Range Couplings",
+      "Transition Couplings",
+      "Flange Adapters"
+    ],
+    "Restraint Couplings": [
+      "Service Line Products",
+      "Service Saddles",
+      "Tapping Sleeves"
+    ],
+    "Corporation Stops": [],
+    "Curb Valves & Boxes": [],
+    "Valve Solutions": [
+      "Gate Valves",
+      "Butterfly Valves",
+      "Insertion Valves",
+      "Check Valves"
+    ],
+    "Hydrants & Flow Control": [
+      "Fire Hydrants",
+      "Hydrant Repair Kits"
+    ],
+    "Others (Leak Detection & Condition Assessment)": [
+      "Acoustic Leak Detection Systems",
+      "Smart Monitoring Sensors",
+      "Pipe Condition Assessment Tools"
+    ]
+  }
+
+  // Flatten for iteration
+  const productTypesList: Array<{ category: string; subCategory: string }> = []
+  Object.entries(productCategories).forEach(([category, subCategories]) => {
+    if (subCategories.length === 0) {
+      // For categories without subcategories, use the category name as subcategory
+      productTypesList.push({ category, subCategory: category })
+    } else {
+      subCategories.forEach(subCategory => {
+        productTypesList.push({ category, subCategory })
+      })
+    }
+  })
   
-  // Product types with hierarchical structure matching Excel
-  const productTypes = [
-    "Skin Care",
-    "Skin Care - Serums",
-    "Skin Care - Moisturizers & Creams",
-    "Skin Care - Face Oils (Abhyanga / Ayurvedic oils)",
-    "Skin Care - Face Wash & Cleansers",
-    "Skin Care - Toners / Mists",
-    "Skin Care - Sunscreen",
-    "Hair Care",
-    "Hair Care - Oils & Serums",
-    "Hair Care - Shampoos",
-    "Hair Care - Conditioners & Hair Masks",
-    "Hair Care - Hair Growth & Scalp Treatments",
-    "Body Care",
-    "Body Care - Body Oils (Ayurvedic Abhyangsnan, Massage Oils)",
-    "Body Care - Lotions & Butters",
-    "Body Care - Body Wash / Scrubs",
-    "Cosmetic & Beauty Enhancers",
-    "Cosmetic & Beauty Enhancers - Makeup (base, eyes, lips)",
-    "Cosmetic & Beauty Enhancers - Nail & Hand Care",
-    "Cosmetology Kits",
-    "Cosmetology Kits - Facial Kits (Anti-Aging, Hydration, Acne)",
-    "Cosmetology Kits - Hair Treatment Kits",
-    "Cosmetology Kits - Seasonal Wellness Kits (Festive, Bridal, Ritual-based)",
-    "Cosmetology Kits - Travel + Daily Routine Kits"
-  ]
-  
-  // Updated to Product Form instead of Blade Material
+  // Pipe Material Compatibility
   const bladeMaterials = [
-    "Oils (Ayurvedic, Tonic, Carrier & Herbal blend)",
-    "Creams & Lotions",
-    "Serums (water/oil-based, actives)",
-    "Gels & Mousse",
-    "Powders (face packs, exfoliants, ubtan)",
-    "Capsules / Ampoules",
-    "Bars (soap, shampoo bars)",
-    "Others (Sprays & Mists, etc.)"
+    "Ductile Iron",
+    "Cast Iron",
+    "PVC",
+    "HDPE",
+    "Steel",
+    "Concrete / Asbestos Cement"
   ]
-  
-  // Updated to Price Range instead of Handle Length
-  const handleLengths = ["Mass", "Premium", "Luxury"]
-  
-  // Updated to Age Group instead of Applications
+
+  // Applications
+  const handleLengths = ["Mass", "Premium", "Luxury"] // Price Range placeholder
+
+  // Application categories
   const applications = [
-    "Gen Z (Ages 10-25)",
-    "Millennials (Ages 26-41)",
-    "Gen X (Ages 42-57)",
-    "Baby Boomers (Ages 58+)"
+    "Potable Water Distribution",
+    "Wastewater / Sewer Lines",
+    "Emergency Leak Repair",
+    "Planned Rehabilitation / Retrofits",
+    "New Installation & Expansion Projects",
+    "Industrial Water Lines",
+    "Agricultural / Irrigation Lines",
+    "Others"
   ]
-  
-  // Profession categories (stored in endUser field)
+
+  // End User categories
   const professions = [
-    "Students",
-    "Corporate & Office Professionals",
-    "Home & Family-Centric Consumers",
-    "Health, Wellness & Beauty Professionals"
+    "Municipal Water Utilities",
+    "Private Water Utilities",
+    "Public Works Departments",
+    "Civil & Water Infrastructure Contractors",
+    "Industrial Facilities",
+    "Commercial Plumbing Contractors",
+    "Distributors & Waterworks Wholesalers",
+    "Others"
   ]
   
-  // Sales Channel categories (stored in distributionChannelType field) - hierarchical structure
+  // Distribution Channel categories
   const salesChannels = [
-    "D2C & Digital Platforms",
-    "D2C & Digital Platforms - E-commerce Marketplaces (Amazon, Flipkart, etc.)",
-    "D2C & Digital Platforms - Brand D2C Websites & Apps",
-    "D2C & Digital Platforms - Quick Commerce Platforms",
-    "D2C & Digital Platforms - Social / Influencer-led Commerce",
-    "Offline Retail",
-    "Offline Retail - Supermarkets / Hypermarkets",
-    "Offline Retail - Beauty & Cosmetic Specialty Stores",
-    "Offline Retail - Pharmacies / Drugstores",
-    "Offline Retail - Neighbourhood / Convenience Stores",
-    "Offline Retail - Professional & Institutional - Salons & Spa Chains",
-    "Offline Retail - Professional & Institutional - Aesthetic / Dermatology Clinics",
-    "Others",
-    "Others - Direct Selling, MLM Networks, etc."
+    "Direct Sales",
+    "Distributor / Wholesaler Network",
+    "Online Procurement Platforms",
+    "Federal & Infrastructure-Funded Projects"
   ]
-  
+
   const distributionChannelTypes = ["Offline", "Online"]
-  const offlineChannels = ["Retail Stores", "Pharmacies", "Specialty Beauty Stores", "Ayurvedic Clinics"]
-  const onlineChannels = ["Ecommerce Platforms", "Brand Website", "Social Commerce"]
+  const offlineChannels = ["Direct Sales", "Distributor Network", "Federal Projects"]
+  const onlineChannels = ["Online Procurement Platforms", "E-commerce"]
   
   const brands = [
-    "Forest Essentials", "Kama Ayurveda", "Biotique", "Himalaya", "Patanjali", 
-    "Khadi Natural", "Shahnaz Husain", "Lotus Herbals", "Dabur", "Baidyanath"
+    "Mueller", "Smith-Blair", "Romac", "Dresser", "Ford Meter Box",
+    "American Flow Control", "Mueller Systems", "Echologics", "JCM Industries", "Krausz"
   ]
-  
+
   const companies = [
-    "Forest Essentials Pvt Ltd", "Kama Ayurveda", "Biotique Bio Research", "Himalaya Wellness",
-    "Patanjali Ayurved", "Khadi Natural", "Shahnaz Herbals", "Lotus Herbals",
-    "Dabur India Ltd", "Baidyanath Ayurved"
+    "Mueller Water Products", "Smith-Blair Inc", "Romac Industries", "Dresser Utility Solutions", "Ford Meter Box Company",
+    "American Flow Control (AFC)", "Mueller Systems", "Echologics (Mueller)", "JCM Industries", "Krausz USA"
   ]
   
   const countryMap: Record<string, string[]> = {
-    'North India': [],
-    'South India': [],
-    'East India': [],
-    'West India': []
+    'Northeast': ['New York', 'Pennsylvania', 'Massachusetts', 'New Jersey', 'Connecticut', 'Maine'],
+    'Midwest': ['Illinois', 'Ohio', 'Michigan', 'Wisconsin', 'Minnesota', 'Indiana'],
+    'South': ['Texas', 'Florida', 'Georgia', 'North Carolina', 'Virginia', 'Tennessee'],
+    'West': ['California', 'Washington', 'Oregon', 'Colorado', 'Arizona', 'Nevada']
   }
   
-  // Product type multipliers for variation
-  const productTypeMultipliers: Record<string, { price: number; volume: number; cagr: number }> = {
-    'Skin Care': { price: 1.0, volume: 1.2, cagr: 1.1 },
-    'Hair Care': { price: 0.9, volume: 1.3, cagr: 1.2 },
-    'Body Care': { price: 0.85, volume: 1.1, cagr: 1.0 },
-    'Cosmetic & Beauty Enhancers': { price: 1.3, volume: 0.9, cagr: 1.15 },
-    'Cosmetology Kits': { price: 1.5, volume: 0.8, cagr: 1.3 }
+  // Product category multipliers for variation
+  const productCategoryMultipliers: Record<string, { price: number; volume: number; cagr: number }> = {
+    'Pipe Repair & Connection Products': { price: 1.0, volume: 1.3, cagr: 1.2 },
+    'Restraint Couplings': { price: 1.1, volume: 1.1, cagr: 1.1 },
+    'Corporation Stops': { price: 0.9, volume: 1.2, cagr: 1.0 },
+    'Curb Valves & Boxes': { price: 0.95, volume: 1.15, cagr: 1.05 },
+    'Valve Solutions': { price: 1.2, volume: 1.0, cagr: 1.15 },
+    'Hydrants & Flow Control': { price: 1.3, volume: 0.9, cagr: 1.1 },
+    'Others (Leak Detection & Condition Assessment)': { price: 1.5, volume: 0.8, cagr: 1.3 }
+  }
+
+  const getProductCategoryMultiplier = (category: string) => {
+    return productCategoryMultipliers[category] || { price: 1.0, volume: 1.0, cagr: 1.0 }
   }
   
-  const getProductTypeMultiplier = (productType: string) => {
-    const mainCategory = productType.split(' - ')[0]
-    return productTypeMultipliers[mainCategory] || { price: 1.0, volume: 1.0, cagr: 1.0 }
-  }
-  
-  // Product Form multipliers
+  // Pipe Material Compatibility multipliers
   const bladeMaterialMultipliers: Record<string, { price: number; volume: number }> = {
-    'Oils (Ayurvedic, Tonic, Carrier & Herbal blend)': { price: 1.2, volume: 1.3 },
-    'Creams & Lotions': { price: 1.0, volume: 1.2 },
-    'Serums (water/oil-based, actives)': { price: 1.4, volume: 0.9 },
-    'Gels & Mousse': { price: 1.1, volume: 1.0 },
-    'Powders (face packs, exfoliants, ubtan)': { price: 0.9, volume: 1.1 },
-    'Capsules / Ampoules': { price: 1.6, volume: 0.7 },
-    'Bars (soap, shampoo bars)': { price: 0.7, volume: 1.4 },
-    'Others (Sprays & Mists, etc.)': { price: 1.0, volume: 1.0 }
+    'Ductile Iron': { price: 1.2, volume: 1.3 },
+    'Cast Iron': { price: 1.1, volume: 1.2 },
+    'PVC': { price: 0.8, volume: 1.4 },
+    'HDPE': { price: 0.9, volume: 1.3 },
+    'Steel': { price: 1.3, volume: 1.1 },
+    'Concrete / Asbestos Cement': { price: 1.0, volume: 1.0 }
   }
   
-  // Age Group multipliers
+  // Application multipliers
   const applicationMultipliers: Record<string, { volume: number; price: number }> = {
-    'Gen Z (Ages 10-25)': { volume: 1.4, price: 0.9 },
-    'Millennials (Ages 26-41)': { volume: 1.5, price: 1.2 },
-    'Gen X (Ages 42-57)': { volume: 1.2, price: 1.3 },
-    'Baby Boomers (Ages 58+)': { volume: 0.9, price: 1.4 }
+    'Potable Water Distribution': { volume: 1.5, price: 1.2 },
+    'Wastewater / Sewer Lines': { volume: 1.3, price: 1.1 },
+    'Emergency Leak Repair': { volume: 1.4, price: 1.3 },
+    'Planned Rehabilitation / Retrofits': { volume: 1.2, price: 1.2 },
+    'New Installation & Expansion Projects': { volume: 1.1, price: 1.0 },
+    'Industrial Water Lines': { volume: 1.0, price: 1.1 },
+    'Agricultural / Irrigation Lines': { volume: 0.9, price: 0.9 },
+    'Others': { volume: 0.8, price: 0.8 }
   }
   
   // Distribution channel multipliers
@@ -168,10 +186,10 @@ const generateComprehensiveData = (): ShovelMarketData[] => {
   
   // Region-specific multipliers
   const regionMultipliers: Record<string, { volume: number; marketShare: number }> = {
-    'North India': { volume: 1.5, marketShare: 1.4 },
-    'South India': { volume: 1.3, marketShare: 1.3 },
-    'East India': { volume: 1.2, marketShare: 1.1 },
-    'West India': { volume: 1.4, marketShare: 1.2 }
+    'Northeast': { volume: 1.3, marketShare: 1.2 },
+    'Midwest': { volume: 1.4, marketShare: 1.3 },
+    'South': { volume: 1.5, marketShare: 1.4 },
+    'West': { volume: 1.2, marketShare: 1.1 }
   }
   
   // Brand-specific multipliers
@@ -197,8 +215,9 @@ const generateComprehensiveData = (): ShovelMarketData[] => {
       const countriesToProcess = countries.length > 0 ? countries : [region]
       
       for (const country of countriesToProcess) {
-        for (const productType of productTypes) {
-          const productMult = getProductTypeMultiplier(productType)
+        for (const productTypeItem of productTypesList) {
+          const { category: productCategory, subCategory: subProductCategory } = productTypeItem
+          const productMult = getProductCategoryMultiplier(productCategory)
           
           for (const bladeMaterial of bladeMaterials) {
             const bladeMult = bladeMaterialMultipliers[bladeMaterial]
@@ -258,7 +277,9 @@ const generateComprehensiveData = (): ShovelMarketData[] => {
                   year,
                   region,
                   country,
-                  productType,
+                  productCategory,
+                  subProductCategory,
+                  productType: `${productCategory} - ${subProductCategory}`, // Kept for backward compatibility
                   bladeMaterial, // Product Form
                   handleLength, // Price Range
                   application, // Age Group
@@ -310,7 +331,9 @@ export const clearDataCache = () => {
 
 export interface FilterOptions {
   year?: number[]
-  productType?: string[]
+  productCategory?: string[]
+  subProductCategory?: string[]
+  productType?: string[] // Kept for backward compatibility
   bladeMaterial?: string[]
   handleLength?: string[]
   application?: string[]
@@ -369,59 +392,75 @@ export const addCommas = (num: number | null | undefined): string | number | nul
   return Number(num).toLocaleString('en-US', { maximumFractionDigits: 2 })
 }
 
-// Product type hierarchy for filters
+// Product category and subcategory hierarchy for filters
+export interface ProductCategoryHierarchy {
+  mainCategory: string
+  subCategories: string[]
+}
+
+export const getProductCategoryHierarchy = (): ProductCategoryHierarchy[] => {
+  return [
+    {
+      mainCategory: "Pipe Repair & Connection Products",
+      subCategories: [
+        "Repair Clamps",
+        "Repair Sleeves",
+        "Wide-Range Couplings",
+        "Transition Couplings",
+        "Flange Adapters"
+      ]
+    },
+    {
+      mainCategory: "Restraint Couplings",
+      subCategories: [
+        "Service Line Products",
+        "Service Saddles",
+        "Tapping Sleeves"
+      ]
+    },
+    {
+      mainCategory: "Corporation Stops",
+      subCategories: []
+    },
+    {
+      mainCategory: "Curb Valves & Boxes",
+      subCategories: []
+    },
+    {
+      mainCategory: "Valve Solutions",
+      subCategories: [
+        "Gate Valves",
+        "Butterfly Valves",
+        "Insertion Valves",
+        "Check Valves"
+      ]
+    },
+    {
+      mainCategory: "Hydrants & Flow Control",
+      subCategories: [
+        "Fire Hydrants",
+        "Hydrant Repair Kits"
+      ]
+    },
+    {
+      mainCategory: "Others (Leak Detection & Condition Assessment)",
+      subCategories: [
+        "Acoustic Leak Detection Systems",
+        "Smart Monitoring Sensors",
+        "Pipe Condition Assessment Tools"
+      ]
+    }
+  ]
+}
+
+// Kept for backward compatibility
 export interface ProductTypeHierarchy {
   mainCategory: string
   subCategories: string[]
 }
 
 export const getProductTypeHierarchy = (): ProductTypeHierarchy[] => {
-  return [
-    {
-      mainCategory: "Skin Care",
-      subCategories: [
-        "Serums",
-        "Moisturizers & Creams",
-        "Face Oils (Abhyanga / Ayurvedic oils)",
-        "Face Wash & Cleansers",
-        "Toners / Mists",
-        "Sunscreen"
-      ]
-    },
-    {
-      mainCategory: "Hair Care",
-      subCategories: [
-        "Oils & Serums",
-        "Shampoos",
-        "Conditioners & Hair Masks",
-        "Hair Growth & Scalp Treatments"
-      ]
-    },
-    {
-      mainCategory: "Body Care",
-      subCategories: [
-        "Body Oils (Ayurvedic Abhyangsnan, Massage Oils)",
-        "Lotions & Butters",
-        "Body Wash / Scrubs"
-      ]
-    },
-    {
-      mainCategory: "Cosmetic & Beauty Enhancers",
-      subCategories: [
-        "Makeup (base, eyes, lips)",
-        "Nail & Hand Care"
-      ]
-    },
-    {
-      mainCategory: "Cosmetology Kits",
-      subCategories: [
-        "Facial Kits (Anti-Aging, Hydration, Acne)",
-        "Hair Treatment Kits",
-        "Seasonal Wellness Kits (Festive, Bridal, Ritual-based)",
-        "Travel + Daily Routine Kits"
-      ]
-    }
-  ]
+  return getProductCategoryHierarchy()
 }
 
 // Nested hierarchy interface for 3-level structure
@@ -438,35 +477,20 @@ export interface NestedHierarchyItem {
 export const getSalesChannelHierarchy = (): NestedHierarchyItem[] => {
   return [
     {
-      mainCategory: "D2C & Digital Platforms",
-      subCategories: [
-        "E-commerce Marketplaces (Amazon, Flipkart, etc.)",
-        "Brand D2C Websites & Apps",
-        "Quick Commerce Platforms",
-        "Social / Influencer-led Commerce"
-      ]
+      mainCategory: "Direct Sales",
+      subCategories: []
     },
     {
-      mainCategory: "Offline Retail",
-      subCategories: [
-        "Supermarkets / Hypermarkets",
-        "Beauty & Cosmetic Specialty Stores",
-        "Pharmacies / Drugstores",
-        "Neighbourhood / Convenience Stores",
-        {
-          name: "Professional & Institutional",
-          children: [
-            "Salons & Spa Chains",
-            "Aesthetic / Dermatology Clinics"
-          ]
-        }
-      ]
+      mainCategory: "Distributor / Wholesaler Network",
+      subCategories: []
     },
     {
-      mainCategory: "Others",
-      subCategories: [
-        "Direct Selling, MLM Networks, etc."
-      ]
+      mainCategory: "Online Procurement Platforms",
+      subCategories: []
+    },
+    {
+      mainCategory: "Federal & Infrastructure-Funded Projects",
+      subCategories: []
     }
   ]
 }

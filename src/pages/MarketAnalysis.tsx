@@ -32,7 +32,9 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
   const [filters, setFilters] = useState({
     year: [] as number[],
     country: [] as string[], // Using for region
-    productType: [] as string[],
+    productCategory: [] as string[],
+    subProductCategory: [] as string[],
+    productType: [] as string[], // Kept for backward compatibility
     bladeMaterial: [] as string[],
     handleLength: [] as string[],
     application: [] as string[],
@@ -75,6 +77,8 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
         setTimeout(() => {
           const availableYears = [...new Set(generatedData.map(d => d.year))].sort()
           const availableRegions = [...new Set(generatedData.map(d => d.region))].filter(Boolean).sort()
+          const availableProductCategories = [...new Set(generatedData.map(d => d.productCategory))].filter(Boolean).sort()
+          const availableSubProductCategories = [...new Set(generatedData.map(d => d.subProductCategory))].filter(Boolean).sort()
           const availableProductTypes = [...new Set(generatedData.map(d => d.productType))].sort()
           const availableBladeMaterials = [...new Set(generatedData.map(d => d.bladeMaterial))].filter(Boolean).sort()
           const availableHandleLengths = [...new Set(generatedData.map(d => d.handleLength))].filter(Boolean).sort()
@@ -87,22 +91,23 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
             : availableYears.length >= 2
               ? availableYears.slice(-2)
               : availableYears
-          
-          // Default to first 2 items from each filter
+
+          // Default to first 2 items from each filter, but don't pre-select subcategories
           const defaultRegions = availableRegions.slice(0, 2)
-          const defaultProductTypes = availableProductTypes.slice(0, 2)
+          const defaultProductCategories = availableProductCategories.slice(0, 2)
           const defaultBladeMaterials = availableBladeMaterials.slice(0, 2)
-          const defaultHandleLengths = availableHandleLengths.slice(0, 2)
           const defaultApplications = availableApplications.slice(0, 2)
           const defaultProfessions = availableProfessions.slice(0, 2)
           const defaultSalesChannels = availableSalesChannels.slice(0, 2)
-          
+
           setFilters({
             year: defaultYears,
             country: defaultRegions,
-            productType: defaultProductTypes,
+            productCategory: defaultProductCategories,
+            subProductCategory: [], // Don't pre-select to avoid mismatches
+            productType: [],
             bladeMaterial: defaultBladeMaterials,
-            handleLength: defaultHandleLengths,
+            handleLength: [],
             application: defaultApplications,
             endUser: defaultProfessions,
             distributionChannelType: defaultSalesChannels,
@@ -124,6 +129,8 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
       return {
         years: [],
         countries: [],
+        productCategories: [],
+        subProductCategories: [],
         productTypes: [],
         bladeMaterials: [],
         handleLengths: [],
@@ -135,6 +142,8 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
 
     const yearSet = new Set<number>()
     const countrySet = new Set<string>()
+    const productCategorySet = new Set<string>()
+    const subProductCategorySet = new Set<string>()
     const productTypeSet = new Set<string>()
     const bladeMaterialSet = new Set<string>()
     const handleLengthSet = new Set<string>()
@@ -146,6 +155,8 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
       const d = data[i]
       if (d.year) yearSet.add(d.year)
       if (d.region) countrySet.add(d.region) // Map region to country field
+      if (d.productCategory) productCategorySet.add(d.productCategory)
+      if (d.subProductCategory) subProductCategorySet.add(d.subProductCategory)
       if (d.productType) productTypeSet.add(d.productType)
       if (d.bladeMaterial) bladeMaterialSet.add(d.bladeMaterial)
       if (d.handleLength) handleLengthSet.add(d.handleLength)
@@ -159,6 +170,8 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
     const foundTypes = Array.from(distributionChannelTypeSet)
     const foundYears = Array.from(yearSet).sort()
     const foundCountries = Array.from(countrySet).filter(Boolean).sort()
+    const foundProductCategories = Array.from(productCategorySet).filter(Boolean).sort()
+    const foundSubProductCategories = Array.from(subProductCategorySet).filter(Boolean).sort()
     const foundHandleLengths = Array.from(handleLengthSet).filter(Boolean).sort()
     const foundApplications = Array.from(applicationSet).filter(Boolean).sort()
     const foundEndUsers = Array.from(endUserSet).filter(Boolean).sort()
@@ -168,6 +181,8 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
     return {
       years: Array.from(yearSet).sort((a, b) => a - b),
       countries: foundCountries || [],
+      productCategories: foundProductCategories || [],
+      subProductCategories: foundSubProductCategories || [],
       productTypes: Array.from(productTypeSet).filter(Boolean).sort(),
       bladeMaterials: Array.from(bladeMaterialSet).filter(Boolean).sort(),
       handleLengths: Array.from(handleLengthSet).filter(Boolean).sort(),
@@ -176,6 +191,20 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
       distributionChannelTypes: Array.from(distributionChannelTypeSet).filter(Boolean).sort(),
     }
   }, [data])
+
+  // Filter subcategories based on selected product categories
+  const filteredSubCategories = useMemo(() => {
+    if (filters.productCategory.length === 0) {
+      return uniqueOptions.subProductCategories || []
+    }
+
+    // Only show subcategories that belong to selected categories
+    const filtered = data
+      .filter(d => filters.productCategory.includes(d.productCategory))
+      .map(d => d.subProductCategory)
+
+    return [...new Set(filtered)].filter(Boolean).sort()
+  }, [data, filters.productCategory, uniqueOptions.subProductCategories])
 
   // Get all distribution channels from full data, grouped by type
   const distributionChannelGroupedOptions = useMemo(() => {
@@ -276,6 +305,12 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
     if (filters.country.length > 0) {
       filtered = filtered.filter(d => filters.country.includes(d.region))
     }
+    if (filters.productCategory.length > 0) {
+      filtered = filtered.filter(d => filters.productCategory.includes(d.productCategory))
+    }
+    if (filters.subProductCategory.length > 0) {
+      filtered = filtered.filter(d => filters.subProductCategory.includes(d.subProductCategory))
+    }
     if (filters.productType.length > 0) {
       filtered = filtered.filter(d => filters.productType.includes(d.productType))
     }
@@ -314,6 +349,8 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
   const analysisData = useMemo(() => {
     if (filteredData.length === 0) {
       return {
+        productCategoryChartData: [],
+        subProductCategoryChartData: [],
         productTypeChartData: [],
         bladeMaterialChartData: [],
         handleLengthChartData: [],
@@ -321,6 +358,8 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
         endUserChartData: [],
         countryChartData: [],
         regionCountryPercentageChartData: [],
+        productCategories: [] as string[],
+        subProductCategories: [] as string[],
         productTypes: [] as string[],
         bladeMaterials: [] as string[],
         handleLengths: [] as string[],
@@ -413,9 +452,23 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
       return { chartData, segments: activeSegments }
     }
 
-    // Product Type Chart - use selected filters to show all selected options
+    // Product Category Chart - use selected filters to show all selected options
+    const productCategoryData = generateSegmentChartData(
+      'productCategory',
+      (d) => d.productCategory || '',
+      filters.productCategory.length > 0 ? filters.productCategory : undefined
+    )
+
+    // Sub Product Category Chart - use selected filters to show all selected options
+    const subProductCategoryData = generateSegmentChartData(
+      'subProductCategory',
+      (d) => d.subProductCategory || '',
+      filters.subProductCategory.length > 0 ? filters.subProductCategory : undefined
+    )
+
+    // Product Type Chart (kept for backward compatibility) - use selected filters to show all selected options
     const productTypeData = generateSegmentChartData(
-      'productType', 
+      'productType',
       (d) => d.productType || '',
       filters.productType.length > 0 ? filters.productType : undefined
     )
@@ -615,6 +668,8 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
     }
 
     return {
+      productCategoryChartData: productCategoryData.chartData,
+      subProductCategoryChartData: subProductCategoryData.chartData,
       productTypeChartData: productTypeData.chartData,
       bladeMaterialChartData: bladeMaterialData.chartData,
       handleLengthChartData: handleLengthData.chartData,
@@ -622,6 +677,8 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
       endUserChartData: endUserData.chartData,
       countryChartData,
       regionCountryPercentageChartData,
+      productCategories: productCategoryData.segments,
+      subProductCategories: subProductCategoryData.segments,
       productTypes: productTypeData.segments,
       bladeMaterials: bladeMaterialData.segments,
       handleLengths: handleLengthData.segments,
@@ -637,7 +694,7 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
       offlineChannelStackedData,
       onlineChannelStackedData,
     }
-  }, [filteredData, filters.marketEvaluation, filters.productType, filters.bladeMaterial, filters.handleLength, filters.application, filters.endUser, filters.country, filters.distributionChannelType])
+  }, [filteredData, filters.marketEvaluation, filters.productCategory, filters.subProductCategory, filters.productType, filters.bladeMaterial, filters.handleLength, filters.application, filters.endUser, filters.country, filters.distributionChannelType])
 
   // KPI Stats
   const kpis = useMemo(() => {
@@ -1221,51 +1278,54 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                 options={uniqueOptions.years ? uniqueOptions.years.map(y => String(y)) : []}
               />
               <FilterDropdown
-                label="By Region"
+                label="By State"
                 value={filters.country}
                 onChange={(value) => setFilters({ ...filters, country: value as string[] })}
                 options={uniqueOptions.countries || []}
               />
-              <HierarchicalFilterDropdown
-                label="By Product Type"
-                value={filters.productType}
-                onChange={(value) => setFilters({ ...filters, productType: value as string[] })}
-                hierarchy={getProductTypeHierarchy()}
+              <FilterDropdown
+                label="By Product Category"
+                value={filters.productCategory}
+                onChange={(value) => {
+                  // Clear subcategory selections when category changes
+                  setFilters({ ...filters, productCategory: value as string[], subProductCategory: [] })
+                }}
+                options={uniqueOptions.productCategories || []}
               />
               <FilterDropdown
-                label="By Product Form"
+                label="By Sub Product Category"
+                value={filters.subProductCategory}
+                onChange={(value) => setFilters({ ...filters, subProductCategory: value as string[] })}
+                options={filteredSubCategories || []}
+              />
+              <FilterDropdown
+                label="By Pipe Material Compatibility"
                 value={filters.bladeMaterial}
                 onChange={(value) => setFilters({ ...filters, bladeMaterial: value as string[] })}
                 options={uniqueOptions.bladeMaterials}
               />
               <FilterDropdown
-                label="By Price Range"
-                value={filters.handleLength}
-                onChange={(value) => setFilters({ ...filters, handleLength: value as string[] })}
-                options={uniqueOptions.handleLengths}
-              />
-              <FilterDropdown
-                label="By Age Group"
+                label="By Application"
                 value={filters.application}
                 onChange={(value) => setFilters({ ...filters, application: value as string[] })}
                 options={uniqueOptions.applications}
               />
               <FilterDropdown
-                label="By Profession"
+                label="By End User"
                 value={filters.endUser}
                 onChange={(value) => setFilters({ ...filters, endUser: value as string[] })}
                 options={uniqueOptions.endUsers || []}
               />
-              <NestedHierarchicalFilterDropdown
-                label="By Sales Channel"
+              <FilterDropdown
+                label="By Distribution Channel"
                 value={filters.distributionChannelType}
                 onChange={(value) => setFilters({ ...filters, distributionChannelType: value as string[] })}
-                hierarchy={getSalesChannelHierarchy()}
+                options={uniqueOptions.distributionChannelTypes || []}
               />
             </div>
 
             {/* Active Filters Display */}
-            {(filters.year.length > 0 || filters.productType.length > 0 || filters.country.length > 0) && (
+            {(filters.year.length > 0 || filters.productCategory.length > 0 || filters.subProductCategory.length > 0 || filters.country.length > 0) && (
               <div className="mt-6 pt-6 border-t-2 border-gray-300 dark:border-navy-light">
                 <div className={`p-4 rounded-lg ${isDark ? 'bg-navy-dark' : 'bg-blue-50'}`}>
                   <p className="text-base font-semibold text-text-primary-light dark:text-text-primary-dark mb-2">
@@ -1279,15 +1339,21 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                       </span>
                     </div>
                     <div>
-                      <span className="font-medium text-text-secondary-light dark:text-text-secondary-dark">Product Type:</span>
+                      <span className="font-medium text-text-secondary-light dark:text-text-secondary-dark">Product Category:</span>
                       <span className="ml-2 font-semibold text-electric-blue dark:text-cyan-accent">
-                        {filters.productType.length > 0 ? filters.productType.join(', ') : 'All'}
+                        {filters.productCategory.length > 0 ? filters.productCategory.join(', ') : 'All'}
                       </span>
                     </div>
                     <div>
-                      <span className="font-medium text-text-secondary-light dark:text-text-secondary-dark">Countries:</span>
+                      <span className="font-medium text-text-secondary-light dark:text-text-secondary-dark">Sub Product Category:</span>
                       <span className="ml-2 font-semibold text-electric-blue dark:text-cyan-accent">
-                        {filters.country.length > 0 ? filters.country.join(', ') : 'All Countries'}
+                        {filters.subProductCategory.length > 0 ? filters.subProductCategory.join(', ') : 'All'}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="font-medium text-text-secondary-light dark:text-text-secondary-dark">States:</span>
+                      <span className="ml-2 font-semibold text-electric-blue dark:text-cyan-accent">
+                        {filters.country.length > 0 ? filters.country.join(', ') : 'All States'}
                       </span>
                     </div>
                     <div>
@@ -1391,9 +1457,9 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                 {analysisData.bladeMaterialStackedData.chartData.length > 0 && analysisData.bladeMaterialStackedData.segments.length > 0 && (
                   <div className={`p-5 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 h-[480px] flex flex-col ${isDark ? 'bg-navy-card border-2 border-navy-light' : 'bg-white border-2 border-gray-200'}`}>
                     <div className="mb-3 pb-3 border-b border-gray-200 dark:border-navy-light">
-                      <InfoTooltip content={`• Shows ${filters.marketEvaluation === 'By Volume' ? 'market volume' : 'market size'} share by product form by year\n• X-axis: Year, Y-axis: ${filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'}\n• Each stacked bar shows the proportion for that year\n• Hover over bars to see detailed values and percentages`}>
+                      <InfoTooltip content={`• Shows ${filters.marketEvaluation === 'By Volume' ? 'market volume' : 'market size'} share by pipe material compatibility by year\n• X-axis: Year, Y-axis: ${filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'}\n• Each stacked bar shows the proportion for that year\n• Hover over bars to see detailed values and percentages`}>
                         <h3 className="text-base font-bold text-electric-blue dark:text-cyan-accent mb-1 cursor-help">
-                          Product Form Share
+                          Pipe Material Compatibility Share
                         </h3>
                       </InfoTooltip>
                       <p className="text-xs text-text-secondary-light dark:text-text-secondary-dark">
@@ -1412,8 +1478,8 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                   </div>
                 )}
 
-                {/* Handle Length Stacked Bar Chart */}
-                {analysisData.handleLengthStackedData.chartData.length > 0 && analysisData.handleLengthStackedData.segments.length > 0 && (
+                {/* Handle Length Stacked Bar Chart - Hidden for Water Products Market */}
+                {false && analysisData.handleLengthStackedData.chartData.length > 0 && analysisData.handleLengthStackedData.segments.length > 0 && (
                   <div className={`p-5 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 h-[480px] flex flex-col ${isDark ? 'bg-navy-card border-2 border-navy-light' : 'bg-white border-2 border-gray-200'}`}>
                     <div className="mb-3 pb-3 border-b border-gray-200 dark:border-navy-light">
                       <InfoTooltip content={`• Shows ${filters.marketEvaluation === 'By Volume' ? 'market volume' : 'market size'} share by price range by year\n• X-axis: Year, Y-axis: ${filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'}\n• Each stacked bar shows the proportion for that year\n• Hover over bars to see detailed values and percentages`}>
@@ -1441,9 +1507,9 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                 {analysisData.applicationStackedData.chartData.length > 0 && analysisData.applicationStackedData.segments.length > 0 && (
                   <div className={`p-5 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 h-[480px] flex flex-col ${isDark ? 'bg-navy-card border-2 border-navy-light' : 'bg-white border-2 border-gray-200'}`}>
                     <div className="mb-3 pb-3 border-b border-gray-200 dark:border-navy-light">
-                      <InfoTooltip content={`• Shows ${filters.marketEvaluation === 'By Volume' ? 'market volume' : 'market size'} share by age group by year\n• X-axis: Year, Y-axis: ${filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'}\n• Each stacked bar shows the proportion for that year\n• Hover over bars to see detailed values and percentages`}>
+                      <InfoTooltip content={`• Shows ${filters.marketEvaluation === 'By Volume' ? 'market volume' : 'market size'} share by application by year\n• X-axis: Year, Y-axis: ${filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'}\n• Each stacked bar shows the proportion for that year\n• Hover over bars to see detailed values and percentages`}>
                         <h3 className="text-base font-bold text-electric-blue dark:text-cyan-accent mb-1 cursor-help">
-                          Age Group Share
+                          Application Share
                         </h3>
                       </InfoTooltip>
                       <p className="text-xs text-text-secondary-light dark:text-text-secondary-dark">
@@ -1462,7 +1528,30 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                   </div>
                 )}
 
-
+                {/* End User Stacked Bar Chart */}
+                {analysisData.endUserStackedData.chartData.length > 0 && analysisData.endUserStackedData.segments.length > 0 && (
+                  <div className={`p-5 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 h-[480px] flex flex-col ${isDark ? 'bg-navy-card border-2 border-navy-light' : 'bg-white border-2 border-gray-200'}`}>
+                    <div className="mb-3 pb-3 border-b border-gray-200 dark:border-navy-light">
+                      <InfoTooltip content={`• Shows ${filters.marketEvaluation === 'By Volume' ? 'market volume' : 'market size'} share by end user by year\n• X-axis: Year, Y-axis: ${filters.marketEvaluation === 'By Volume' ? 'Market Volume' : 'Market Size'}\n• Each stacked bar shows the proportion for that year\n• Hover over bars to see detailed values and percentages`}>
+                        <h3 className="text-base font-bold text-electric-blue dark:text-cyan-accent mb-1 cursor-help">
+                          End User Share
+                        </h3>
+                      </InfoTooltip>
+                      <p className="text-xs text-text-secondary-light dark:text-text-secondary-dark">
+                        {getDataLabel()}
+                      </p>
+                    </div>
+                    <div className="flex-1 flex items-center justify-center min-h-0">
+                      <CrossSegmentStackedBarChart
+                        data={analysisData.endUserStackedData.chartData}
+                        dataKeys={analysisData.endUserStackedData.segments}
+                        xAxisLabel="Year"
+                        yAxisLabel={getDataLabel()}
+                        nameKey="year"
+                      />
+                    </div>
+                  </div>
+                )}
 
                 {/* Distribution Channel Type Stacked Bar Chart */}
                 {analysisData.distributionChannelTypeStackedData.chartData.length > 0 && analysisData.distributionChannelTypeStackedData.segments.length > 0 && (
@@ -1636,11 +1725,11 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                     </h3>
                   </div>
                   <p className="text-base text-text-secondary-light dark:text-text-secondary-dark ml-4">
-                    Filter incremental opportunity data by region, product type, and country.
+                    Filter incremental opportunity data by region and product type.
                   </p>
                 </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <FilterDropdown
                     label="Region"
                     value={incrementalFilters.region}
@@ -1652,12 +1741,6 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                     value={incrementalFilters.productType}
                     onChange={(value) => setIncrementalFilters({ ...incrementalFilters, productType: value as string[] })}
                     options={incrementalFilterOptions.productTypes}
-                  />
-                  <FilterDropdown
-                    label="Country"
-                    value={incrementalFilters.country}
-                    onChange={(value) => setIncrementalFilters({ ...incrementalFilters, country: value as string[] })}
-                    options={incrementalFilterOptions.countries}
                   />
                 </div>
               </div>
@@ -1758,18 +1841,17 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                     </h3>
                   </div>
                   <p className="text-base text-text-secondary-light dark:text-text-secondary-dark ml-4">
-                    Filter YoY and CAGR analysis data by region, product type, and country.
+                    Filter YoY and CAGR analysis data by region and product type.
                   </p>
                 </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <FilterDropdown
                     label="Region"
                     value={yoyFilters.region}
                     onChange={(value) => {
                       const newRegions = value as string[]
-                      // Clear country selection when region changes to avoid invalid states
-                      setYoyFilters({ ...yoyFilters, region: newRegions, country: [] })
+                      setYoyFilters({ ...yoyFilters, region: newRegions })
                     }}
                     options={yoyFilterOptions.regions}
                   />
@@ -1779,16 +1861,6 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                     onChange={(value) => setYoyFilters({ ...yoyFilters, productType: value as string[] })}
                     options={yoyFilterOptions.productTypes}
                   />
-                  <FilterDropdown
-                    label="Country"
-                    value={yoyFilters.country}
-                    onChange={(value) => setYoyFilters({ ...yoyFilters, country: value as string[] })}
-                    options={yoyFilterOptions.countries}
-                    optionLabels={yoyFilterOptions.countryOptions.reduce((acc, opt) => {
-                      acc[opt.value] = opt.label
-                      return acc
-                    }, {} as Record<string, string>)}
-                  />
                 </div>
               </div>
 
@@ -1796,14 +1868,14 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                 <div className="mb-8">
                   <div className="flex items-center gap-3 mb-3">
                     <div className={`w-1 h-10 rounded-full ${isDark ? 'bg-cyan-accent' : 'bg-electric-blue'}`}></div>
-                    <InfoTooltip content="• Shows Year-over-Year (Y-o-Y) growth rate and Compound Annual Growth Rate (CAGR)\n• Toggle between Y-o-Y and CAGR views using the button\n• Y-o-Y shows year-to-year growth percentage\n• CAGR shows cumulative annual growth rate from the first year\n• Select regions or countries to generate separate charts for each (no summation)\n• Use filters to analyze specific regions, product types, or countries">
+                    <InfoTooltip content="• Shows Year-over-Year (Y-o-Y) growth rate and Compound Annual Growth Rate (CAGR)\n• Toggle between Y-o-Y and CAGR views using the button\n• Y-o-Y shows year-to-year growth percentage\n• CAGR shows cumulative annual growth rate from the first year\n• Select regions to generate separate charts for each (no summation)\n• Use filters to analyze specific regions and product types">
                       <h2 className="text-3xl font-bold text-text-primary-light dark:text-text-primary-dark cursor-help">
                         Year-over-Year (Y-o-Y) & CAGR Analysis
                       </h2>
                     </InfoTooltip>
                   </div>
                   <p className="text-base text-text-secondary-light dark:text-text-secondary-dark ml-4 mb-2">
-                    Growth rate analysis with toggle between Y-o-Y and CAGR metrics. Separate charts for each selected country/region.
+                    Growth rate analysis with toggle between Y-o-Y and CAGR metrics. Separate charts for each selected region.
                   </p>
                 </div>
                 
@@ -1811,7 +1883,7 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
                   <div className={`p-6 rounded-xl shadow-lg ${isDark ? 'bg-navy-card border-2 border-navy-light' : 'bg-white border-2 border-gray-200'}`}>
                     <div className="flex items-center justify-center h-[400px]">
                       <p className="text-text-secondary-light dark:text-text-secondary-dark text-lg">
-                        Please select at least one region or country to view the analysis
+                        Please select at least one region to view the analysis
                       </p>
                     </div>
                   </div>

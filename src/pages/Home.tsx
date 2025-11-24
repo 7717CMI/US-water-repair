@@ -65,10 +65,10 @@ export function Home({ onNavigate }: HomeProps) {
         className="mb-10 text-center"
       >
         <h1 className="text-3xl md:text-4xl font-bold text-text-primary-light dark:text-text-primary-dark mb-2">
-          Global Shovel Market Analytics Dashboard
+          U.S. WATER REPAIR PRODUCTS MARKET
         </h1>
         <p className="text-lg text-electric-blue dark:text-cyan-accent">
-          Comprehensive market intelligence and forecasting analysis | 2020-2032
+          Industry Insights, Trends, Outlook, and Opportunity Analysis, 2025-2032
         </p>
       </motion.div>
 
@@ -84,7 +84,7 @@ export function Home({ onNavigate }: HomeProps) {
             Select Analysis Category
           </h2>
           <p className="text-center text-text-secondary-light dark:text-text-secondary-dark mb-8">
-            Choose your analysis approach to explore shovel market data
+            Choose your analysis approach to explore U.S. water repair products market data
           </p>
         </motion.div>
 

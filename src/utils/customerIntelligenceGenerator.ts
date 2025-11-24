@@ -1,167 +1,146 @@
 export interface CustomerIntelligenceData {
   region: string
-  sNo: string
+  sNo: number
   companyName: string
-  industrySector: string
+  endUserType: string
   headquartersAddress: string
-  yearsOfExistence: string
+  yearsOfExistence: number
+  serviceArea: string
   name: string
   decisionRole: string
   emailId: string
   website: string
   telephone: string
-  typeOfShovelRequired: string
+  typeOfProductRequired: string
   primaryUseCase: string
-  estimatedVolumeRequirement: string
+  estimatedAnnualVolume: number
   replacementCycle: string
   existingBrandsUsed: string
+  certifications: string
   qualityPreference: string
   priceSensitivity: string
-  certificationsRequired: string
   sustainabilityPreference: string
-  demandAttractiveScore: string
-  fitForOEMShovelType: string
+  demandScore: number
+  fitScore: number
   leadPotential: string
 }
 
-const regions = ["North America", "Europe", "Rest of Europe", "Asia Pacific", "Latin America", "Middle East", "Africa"]
+const regions = ["Northeast", "Midwest", "South", "West"]
 
-const industrySectors = [
-  "Landscaping (commercial grounds maintenance, development, tree care)",
-  "Agriculture",
-  "Construction & Infrastructure",
-  "Mining & Quarrying",
-  "Forestry",
-  "Utility & Road Maintenance",
-  "Snow Removal Services",
-  "Municipal Services",
-  "Warehouse & Logistics",
-  "Manufacturing",
-  "Real Estate Development",
-  "Environmental Services"
+const endUserTypes = [
+  "Municipal Water Utilities",
+  "Private Water Utilities",
+  "Public Works Departments",
+  "Civil & Water Infrastructure Contractors",
+  "Industrial Facilities",
+  "Commercial Plumbing Contractors",
+  "Distributors & Waterworks Wholesalers"
 ]
 
-const shovelTypes = [
-  "Hand/garden shovels for crews",
-  "Digging Shovel",
-  "Snow Shovel",
-  "Trenching Shovel",
-  "Scoop Shovel",
-  "Mining Rope Shovels",
-  "Excavator shovel/bucket attachments",
-  "Specialty shovel heads & handles"
+const productTypes = [
+  "Pipe Repair & Connection Products",
+  "Restraint Couplings",
+  "Corporation Stops",
+  "Curb Valves & Boxes",
+  "Valve Solutions",
+  "Hydrants & Flow Control",
+  "Leak Detection & Condition Assessment"
 ]
 
 const primaryUseCases = [
-  "Landscaping installation & maintenance, tree/planting, grounds work",
-  "Construction excavation and site preparation",
-  "Snow removal and winter maintenance",
-  "Agricultural field work and soil management",
-  "Mining operations and material handling",
-  "Forestry operations and trail maintenance",
-  "Road maintenance and utility work",
-  "Warehouse material handling"
+  "Water Main Repairs",
+  "Wastewater / Sewer Pipe Repairs",
+  "Valve Replacement / Leak Repair",
+  "Hydrant Repairs / Flow Control",
+  "Clamps / Couplings / Fittings",
+  "Leak Detection / Monitoring",
+  "Emergency / Planned Rehabilitation"
 ]
 
 const qualityPreferences = [
-  "High-durability (pro/contractor-grade) to reduce downtime",
-  "Brand-specific",
-  "Brand-agnostic when specs met",
-  "Standard quality acceptable",
-  "Premium quality preferred"
+  "High Durability / Long Life",
+  "Brand Specific / Trusted Manufacturers",
+  "Cost-Effective / Budget-Friendly",
+  "Premium / High-End Products",
+  "Standard / Mid-Range Quality"
 ]
 
 const priceSensitivities = [
-  "High",
-  "Medium: multi-branch procurement seeks TCO optimization",
-  "Low",
-  "Price-sensitive",
-  "Value-focused"
+  "High (Budget-Conscious)",
+  "Medium (Balanced)",
+  "Low (Premium Focus)",
+  "Very High (Cost-Driven)",
+  "Moderate (Quality-First)"
 ]
 
-const leadPotentials = [
-  "Hot - scale & centralized sourcing & frequent replenishment",
-  "Warm - steady procurement",
-  "Cold - occasional purchases",
-  "Hot - large volume requirements",
-  "Warm - moderate volume",
-  "Cold - low volume"
-]
+const leadPotentials = ["Hot", "Warm", "Cold"]
 
 const decisionRoles = [
-  "Centralized Procurement & Branch Manager",
-  "Operations Manager",
-  "Facilities Manager",
-  "Procurement Director",
-  "Supply Chain Manager",
-  "Equipment Manager",
-  "Site Manager",
-  "Purchasing Agent"
+  "Procurement Manager",
+  "Utility Supervisor",
+  "Maintenance Head",
+  "Engineering Manager",
+  "Operations Director",
+  "Infrastructure Manager",
+  "Project Manager"
 ]
 
 const existingBrands = [
-  "SiteOne Landscape Supply",
-  "Bully Tools",
-  "Fiskars",
-  "Ames",
-  "Razor-Back",
-  "Truper",
-  "Spear & Jackson",
-  "Woods",
-  "Garant",
-  "True Temper",
-  "Multiple brands",
-  "Local suppliers"
+  "Mueller",
+  "Smith-Blair",
+  "Romac",
+  "Dresser",
+  "Ford Meter Box",
+  "American Flow Control",
+  "Mueller Systems",
+  "Echologics",
+  "JCM Industries",
+  "Krausz"
 ]
 
 const replacementCycles = [
-  "Annual",
-  "1-2 years",
-  "2-3 years",
-  "3-5 years",
-  "5-10 years",
-  "As needed"
+  "Low (1-2 years)",
+  "Medium (3-5 years)",
+  "High (5+ years)"
 ]
 
 const certifications = [
-  "OSHA workplace compliance",
-  "BIS Approved",
-  "ISO 9001",
-  "CE Marking",
-  "ANSI standards",
-  "Vendor QA where applicable",
-  "None required"
+  "NSF/ANSI 61 (Drinking Water)",
+  "AWWA C111/A21.11",
+  "UL / FM Approved",
+  "ISO 9001:2015",
+  "ANSI/NSF 372 (Lead-Free)"
 ]
 
 const sustainabilityPreferences = [
-  "Documented corporate program emphasizing environmentally responsible equipment",
-  "Recycled materials and low-emission supply chain",
-  "Sustainable sourcing preferred",
-  "Standard environmental compliance",
-  "Not a priority"
+  "High (Green / Sustainable Preferred)",
+  "Medium (Consideration for Eco-Friendly)",
+  "Low (Standard Products Acceptable)",
+  "Very High (Only Eco-Certified)",
+  "Moderate (Some Environmental Concern)"
 ]
 
 const companyNames = [
-  "BrightView Holdings, Inc.",
-  "Atlas Supplies",
-  "Global Construction Corp",
-  "Premier Landscaping Services",
-  "Industrial Equipment Solutions",
-  "Mountain Mining Co.",
-  "Urban Development Group",
-  "Green Earth Landscaping",
-  "Heavy Machinery Inc.",
-  "Coastal Construction Services",
-  "Forest Management Ltd.",
-  "Snow Removal Experts",
-  "Municipal Services Group",
-  "Warehouse Solutions Inc.",
-  "Agricultural Supply Co.",
-  "Infrastructure Builders",
-  "Road Maintenance Services",
-  "Environmental Cleanup Corp",
-  "Commercial Property Management",
-  "Equipment Rental Services"
+  "Michels Corporation",
+  "Aegion Corporation",
+  "Murphy Pipeline Contractors",
+  "Insituform Technologies",
+  "KCI Infrastructure Services",
+  "Layne Inliner",
+  "Spiniello Companies",
+  "Northwest Pipe Company",
+  "SAK Construction",
+  "Miller Pipeline",
+  "Midwest Mole",
+  "Precision Pipeline",
+  "Advanced Drainage Systems",
+  "Sundt Construction",
+  "Kiewit Infrastructure",
+  "Granite Construction",
+  "Zachry Group",
+  "MasTec Utility Services",
+  "Primoris Services",
+  "Quanta Services"
 ]
 
 const firstNames = ["John", "Sarah", "Michael", "Emily", "David", "Jessica", "Robert", "Amanda", "James", "Lisa", "William", "Ashley", "Richard", "Michelle", "Joseph", "Kimberly", "Thomas", "Amy", "Ahmed", "Patel", "Maria", "Carlos", "Priya", "Chen"]
@@ -169,13 +148,10 @@ const firstNames = ["John", "Sarah", "Michael", "Emily", "David", "Jessica", "Ro
 const lastNames = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez", "Hernandez", "Lopez", "Wilson", "Anderson", "Thomas", "Taylor", "Moore", "Jackson", "Martin", "Lee", "Patel", "Singh", "Wang", "Chen"]
 
 const citiesByRegion: Record<string, string[]> = {
-  "North America": ["New York", "Los Angeles", "Chicago", "Houston", "Phoenix", "Philadelphia", "San Antonio", "San Diego", "Dallas", "San Jose", "Toronto", "Vancouver", "Montreal"],
-  "Europe": ["London", "Berlin", "Madrid", "Rome", "Paris", "Amsterdam", "Vienna", "Stockholm", "Copenhagen", "Zurich", "Brussels", "Warsaw"],
-  "Rest of Europe": ["Prague", "Budapest", "Warsaw", "Bucharest", "Sofia", "Zagreb", "Belgrade", "Athens", "Lisbon", "Dublin"],
-  "Asia Pacific": ["Tokyo", "Shanghai", "Singapore", "Sydney", "Melbourne", "Mumbai", "Delhi", "Bangkok", "Seoul", "Hong Kong", "Jakarta", "Manila"],
-  "Latin America": ["São Paulo", "Mexico City", "Buenos Aires", "Lima", "Bogotá", "Santiago", "Caracas", "Rio de Janeiro", "Guatemala City", "Havana"],
-  "Middle East": ["Dubai", "Riyadh", "Tel Aviv", "Doha", "Kuwait City", "Beirut", "Amman", "Abu Dhabi", "Muscat", "Manama"],
-  "Africa": ["Cairo", "Johannesburg", "Lagos", "Nairobi", "Casablanca", "Accra", "Addis Ababa", "Tunis", "Algiers", "Dar es Salaam"]
+  "Northeast": ["New York, NY", "Philadelphia, PA", "Boston, MA", "Newark, NJ", "Hartford, CT", "Portland, ME"],
+  "Midwest": ["Chicago, IL", "Columbus, OH", "Detroit, MI", "Milwaukee, WI", "Minneapolis, MN", "Indianapolis, IN"],
+  "South": ["Houston, TX", "Miami, FL", "Atlanta, GA", "Charlotte, NC", "Richmond, VA", "Nashville, TN"],
+  "West": ["Los Angeles, CA", "Seattle, WA", "Portland, OR", "Denver, CO", "Phoenix, AZ", "Las Vegas, NV"]
 }
 
 function seededRandom(seed: number): () => number {
@@ -207,26 +183,11 @@ function generateEmail(firstName: string, lastName: string, companyName: string)
   return formats[Math.floor(Math.random() * formats.length)]
 }
 
-function generatePhone(region: string, random: () => number): string {
-  const formats: Record<string, string[]> = {
-    "North America": ["1-{area}-{num}", "+1 ({area}) {num}"],
-    "Europe": ["+{country} {area} {num}", "+{country}-{area}-{num}"],
-    "Rest of Europe": ["+{country} {area} {num}", "+{country}-{area}-{num}"],
-    "Asia Pacific": ["+{country} {area} {num}", "+{country}-{area}-{num}"],
-    "Latin America": ["+{country} {area} {num}", "+{country}-{area}-{num}"],
-    "Middle East": ["+{country} {area} {num}", "+{country}-{area}-{num}"],
-    "Africa": ["+{country} {area} {num}", "+{country}-{area}-{num}"]
-  }
-  
-  const format = randomElement(formats[region] || formats["North America"], random)
-  const area = randomInt(100, 999, random)
-  const num = randomInt(1000000, 9999999, random)
-  const country = randomInt(1, 99, random)
-  
-  return format
-    .replace('{area}', String(area))
-    .replace('{num}', String(num))
-    .replace('{country}', String(country))
+function generatePhone(random: () => number): string {
+  const areaCode = randomInt(200, 999, random)
+  const prefix = randomInt(100, 999, random)
+  const lineNum = randomInt(1000, 9999, random)
+  return `+1-${areaCode}-${prefix}-${lineNum}`
 }
 
 function generateWebsite(companyName: string): string {
@@ -243,113 +204,94 @@ function generateAddress(region: string, city: string, random: () => number): st
   return `${streetNumbers} ${street}, ${city}, ${region}`
 }
 
-function generateVolumeRequirement(random: () => number): string {
-  const volumes = [
-    `${randomInt(1, 10, random)},${randomInt(100, 999, random)}-${randomInt(1, 10, random)},${randomInt(100, 999, random)} units/year`,
-    `${randomInt(500, 5000, random)} units/year`,
-    `${randomInt(1000, 10000, random)} units annually`,
-    `${randomInt(50, 500, random)} units per year`,
-    `${randomInt(2000, 20000, random)} units/year`
-  ]
-  return randomElement(volumes, random)
-}
-
-function generateDemandScore(random: () => number): string {
-  const scores = [
-    "5 - largest national buyer; continuous replenishment",
-    "4 - strong fit for contractor-grade equipment",
-    "3 - moderate regional buyer",
-    "2 - occasional purchases",
-    "1 - low volume requirements"
-  ]
-  return randomElement(scores, random)
-}
-
-function generateFitScore(random: () => number): string {
-  const scores = [
-    "5 - excellent fit for all shovel categories",
-    "4 - compatible with shovel categories",
-    "3 - moderate fit for specific types",
-    "2 - limited compatibility",
-    "1 - minimal fit"
-  ]
-  return randomElement(scores, random)
-}
+// Remove these functions - we'll generate numbers directly
 
 export function generateCustomerIntelligenceData(): CustomerIntelligenceData[] {
   const data: CustomerIntelligenceData[] = []
-  let sNo = 1
-  
-  // Generate more data for better visualization
+
   const totalRecords = 150
-  
+
   for (let i = 0; i < totalRecords; i++) {
-    const seed = i * 1000 + Date.now()
+    const seed = i * 1000 + 12345
     const random = seededRandom(seed)
-    
+
     const region = randomElement(regions, random)
-    const city = randomElement(citiesByRegion[region] || citiesByRegion["North America"], random)
+    const city = randomElement(citiesByRegion[region], random)
     const companyName = randomElement(companyNames, random)
-    const industrySector = randomElement(industrySectors, random)
+    const endUserType = randomElement(endUserTypes, random)
     const firstName = randomElement(firstNames, random)
     const lastName = randomElement(lastNames, random)
     const name = `${firstName} ${lastName}`
     const decisionRole = randomElement(decisionRoles, random)
     const emailId = generateEmail(firstName, lastName, companyName)
     const website = generateWebsite(companyName)
-    const telephone = generatePhone(region, random)
+    const telephone = generatePhone(random)
     const address = generateAddress(region, city, random)
-    const yearsOfExistence = String(randomInt(5, 100, random))
-    const typeOfShovelRequired = randomElement(shovelTypes, random)
+    const yearsOfExistence = randomInt(5, 50, random)
+
+    const population = randomInt(100, 900, random)
+    const serviceArea = `${population}k population`
+
+    const typeOfProductRequired = randomElement(productTypes, random)
     const primaryUseCase = randomElement(primaryUseCases, random)
-    const estimatedVolumeRequirement = generateVolumeRequirement(random)
+    const estimatedAnnualVolume = randomInt(1000, 9000, random) + 1000
     const replacementCycle = randomElement(replacementCycles, random)
-    const existingBrandsUsed = randomElement(existingBrands, random)
+
+    // Select 1-3 brands
+    const numBrands = randomInt(1, 3, random)
+    const selectedBrands: string[] = []
+    for (let j = 0; j < numBrands; j++) {
+      const brand = randomElement(existingBrands, random)
+      if (!selectedBrands.includes(brand)) {
+        selectedBrands.push(brand)
+      }
+    }
+    const existingBrandsUsed = selectedBrands.join(", ")
+
+    const certification = randomElement(certifications, random)
     const qualityPreference = randomElement(qualityPreferences, random)
     const priceSensitivity = randomElement(priceSensitivities, random)
-    const certificationsRequired = randomElement(certifications, random)
     const sustainabilityPreference = randomElement(sustainabilityPreferences, random)
-    const demandAttractiveScore = generateDemandScore(random)
-    const fitForOEMShovelType = generateFitScore(random)
-    
-    // Generate lead potential based on volume and other factors
-    let leadPotential: string
-    const volumeNum = parseInt(estimatedVolumeRequirement.replace(/[^0-9]/g, '')) || 0
-    if (volumeNum > 5000 || demandAttractiveScore.includes('5')) {
-      leadPotential = randomElement(leadPotentials.filter(l => l.includes('Hot')), random)
-    } else if (volumeNum > 1000 || demandAttractiveScore.includes('4')) {
-      leadPotential = randomElement(leadPotentials.filter(l => l.includes('Warm')), random)
-    } else {
-      leadPotential = randomElement(leadPotentials.filter(l => l.includes('Cold')), random)
+    const demandScore = randomInt(1, 5, random)
+    const fitScore = randomInt(1, 5, random)
+
+    // Generate lead potential based on scores and volume
+    let leadPotential = "Cold"
+    const avgScore = (demandScore + fitScore) / 2
+    if (avgScore >= 4 && estimatedAnnualVolume > 5000) {
+      leadPotential = "Hot"
+    } else if (avgScore >= 3 && estimatedAnnualVolume > 3000) {
+      leadPotential = "Warm"
     }
-    
+
     data.push({
       region,
-      sNo: String(sNo++),
+      sNo: i + 1,
       companyName,
-      industrySector,
+      endUserType,
       headquartersAddress: address,
       yearsOfExistence,
+      serviceArea,
       name,
       decisionRole,
       emailId,
       website,
       telephone,
-      typeOfShovelRequired,
+      typeOfProductRequired,
       primaryUseCase,
-      estimatedVolumeRequirement,
+      estimatedAnnualVolume,
       replacementCycle,
       existingBrandsUsed,
+      certifications: certification,
       qualityPreference,
       priceSensitivity,
-      certificationsRequired,
       sustainabilityPreference,
-      demandAttractiveScore,
-      fitForOEMShovelType,
+      demandScore,
+      fitScore,
       leadPotential
     })
   }
-  
+
   return data
 }
 
