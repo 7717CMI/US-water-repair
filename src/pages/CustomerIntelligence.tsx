@@ -141,7 +141,7 @@ export function CustomerIntelligence({ onNavigate }: CustomerIntelligenceProps) 
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-4xl font-bold text-text-primary-light dark:text-text-primary-dark mb-2">
-              Customer Sales Analysis
+              Customer Intelligence
             </h1>
             <p className="text-text-secondary-light dark:text-text-secondary-dark">
               U.S. Water Repair Products Market - Potential Customer Database

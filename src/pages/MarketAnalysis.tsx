@@ -1175,7 +1175,7 @@ export function MarketAnalysis({ onNavigate }: MarketAnalysisProps) {
           </h1>
         </InfoTooltip>
         <p className="text-xl text-text-secondary-light dark:text-text-secondary-dark">
-          Market size and volume analysis by segments, countries, and years
+          Market size and volume analysis by segments, regions, and years
         </p>
       </motion.div>
 
